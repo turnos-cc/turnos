@@ -1,0 +1,14 @@
+{
+ "pdf/turnos_semana.pdf": {
+  "hash": "b3011e5676e5ac8e",
+  "gerado_em": "2026-12-09 00:21",
+  "ini": "2026-12-07",
+  "fim": "2026-12-13"
+ },
+ "pdf/turnos_mes.pdf": {
+  "hash": "3efc152ea041073b",
+  "gerado_em": "2026-12-09 00:21",
+  "ini": "2026-12-01",
+  "fim": "2026-12-31"
+ }
+}

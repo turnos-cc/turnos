@@ -8,75 +8,116 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap">
 <style>
-/* Quadro de plantão do bloco: faixa de datas no topo, um cartão por período, HU (azul) e Policlínica (verde) como no mapa impresso */
+/* v2 (dez/2026): vagas sem cobertura (discretas), resumo do dia para print/envio, PDFs da semana e do mês, selo de prévia,
+   anestesista da Policlínica, plantão IAMA sem nome */
 :root{
   --bg:#eef1f4; --card:#ffffff; --ink:#14212e; --muted:#5b6b7a; --line:#d5dce3;
   --hu:#1f4e79; --hu-soft:#ddebf7; --po:#375623; --po-soft:#e2efda; --night:#2b3640;
   --accent:#b8860b; --today:#14212e; --today-ink:#ffffff; --open-bg:#fff2cc; --open-ink:#7f6000;
-  --ok:#2e6b3a; --ok-bg:#e2efda; --warn-bg:#fff2cc; --warn:#7f6000; --bad:#9c0006; --bad-bg:#ffd5d9;
+  --ok:#2e6b3a; --ok-bg:#e2efda; --warn-bg:#fff2cc; --warn:#7f6000; --bad:#9c0006; --bad-bg:#ffe3e6; --bad-line:#e8a3ab;
   --f-disp:"Barlow Condensed","Arial Narrow",Arial,sans-serif; --f-body:"Barlow",Arial,sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0f161d; --card:#17212b; --ink:#e7edf3; --muted:#9aa9b7; --line:#2a3744;
   --hu:#8fb8e3; --hu-soft:#1c3247; --po:#9ccc7a; --po-soft:#1f3320; --night:#c3cdd6;
   --accent:#e0b44a; --today:#e7edf3; --today-ink:#0f161d; --open-bg:#3a3214; --open-ink:#f2d27a;
-  --ok:#9ccc7a; --ok-bg:#1f3320; --warn-bg:#3a3214; --warn:#f2d27a; --bad:#ff9aa5; --bad-bg:#3d1a1e; color-scheme:dark}}
+  --ok:#9ccc7a; --ok-bg:#1f3320; --warn-bg:#3a3214; --warn:#f2d27a; --bad:#ff9aa5; --bad-bg:#3d1a1e; --bad-line:#7a2e37; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0f161d; --card:#17212b; --ink:#e7edf3; --muted:#9aa9b7; --line:#2a3744;
   --hu:#8fb8e3; --hu-soft:#1c3247; --po:#9ccc7a; --po-soft:#1f3320; --night:#c3cdd6;
   --accent:#e0b44a; --today:#e7edf3; --today-ink:#0f161d; --open-bg:#3a3214; --open-ink:#f2d27a;
-  --ok:#9ccc7a; --ok-bg:#1f3320; --warn-bg:#3a3214; --warn:#f2d27a; --bad:#ff9aa5; --bad-bg:#3d1a1e; color-scheme:dark}
+  --ok:#9ccc7a; --ok-bg:#1f3320; --warn-bg:#3a3214; --warn:#f2d27a; --bad:#ff9aa5; --bad-bg:#3d1a1e; --bad-line:#7a2e37; color-scheme:dark}
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45}
 .wrap{max-width:860px;margin:0 auto;padding-block:16px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;margin-bottom:12px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;margin-bottom:10px}
 h1{font-family:var(--f-disp);font-weight:700;font-size:26px;letter-spacing:.01em;margin:0;text-wrap:balance}
 h1 small{display:block;font-family:var(--f-body);font-weight:500;font-size:13px;color:var(--muted);letter-spacing:0}
 .upd{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.upd.velho{color:var(--bad);background:var(--bad-bg);border-radius:6px;padding:2px 8px;font-weight:600}
+.dl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 12px}
+.dl>span{font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:600;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13px;font-weight:500;text-decoration:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer}
+.btn svg{width:14px;height:14px;flex:none}
+.btn:hover{border-color:var(--muted)}
 .strip{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}
-.day{flex:0 0 auto;min-width:54px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:6px 8px;text-align:center;cursor:pointer;font:inherit}
+.day{position:relative;flex:0 0 auto;min-width:54px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:6px 8px;text-align:center;cursor:pointer;font:inherit}
 .day b{display:block;font-family:var(--f-disp);font-size:20px;line-height:1.1;font-variant-numeric:tabular-nums}
 .day span{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 .day.sel{background:var(--today);color:var(--today-ink);border-color:var(--today)}
 .day.sel span{color:inherit;opacity:.8}
 .day.hoje:not(.sel){border-color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
-.day:focus-visible,.nav button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 12px}
-.nav h2{font-family:var(--f-disp);font-weight:600;font-size:22px;margin:0}
-.nav h2 em{font-style:normal;font-family:var(--f-body);font-size:13px;font-weight:500;color:var(--bad);margin-left:6px}
+.day.pv:not(.sel){border-style:dashed}
+.day:focus-visible,.nav button:focus-visible,.btn:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 12px}
+.nav h2{font-family:var(--f-disp);font-weight:600;font-size:22px;margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+.nav h2 em{font-style:normal;font-family:var(--f-body);font-size:13px;font-weight:500;color:var(--bad)}
+.pvtag{font-family:var(--f-body);font-size:12px;font-weight:600;color:var(--open-ink);background:var(--open-bg);border-radius:6px;padding:1px 8px;align-self:center}
 .nav .btns{display:flex;gap:6px}
 .nav button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer}
 .per{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}
 .per.agora{border-color:var(--accent)}
-.ph{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.ph{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 8px;padding:10px 14px;border-bottom:1px solid var(--line)}
 .ph h3{margin:0;font-family:var(--f-disp);font-size:19px;font-weight:600}
 .ph h3 span{font-family:var(--f-body);font-size:13px;color:var(--muted);font-weight:500;margin-left:6px;font-variant-numeric:tabular-nums}
+.ph .r{display:flex;align-items:center;gap:8px}
 .tag{font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:600;color:var(--accent)}
 .pb{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:0}
-@media (max-width:600px){.pb{grid-template-columns:minmax(0,1fr)}.anest{border-left:0!important;border-top:1px solid var(--line)}}
-.salas,.anest{padding:12px 14px;min-width:0}
-.anest{border-left:1px solid var(--line)}
+@media (max-width:600px){.pb{grid-template-columns:minmax(0,1fr)}.pb>.anest{border-left:0!important;border-top:1px solid var(--line)}}
+.salas,.pb>.anest{padding:12px 14px;min-width:0}
+.pb>.anest{border-left:1px solid var(--line)}  /* escopo: o <li> do nome também tem classe "anest" */
 .lab{font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:600;margin-bottom:6px}
 .lab.hu{color:var(--hu)} .lab.po{color:var(--po)} .lab.an{color:var(--muted)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .chip{display:inline-flex;align-items:baseline;gap:6px;border-radius:6px;padding:4px 8px;font-family:var(--f-disp);font-weight:600;font-size:15px;letter-spacing:.02em;border:1px solid rgba(0,0,0,.06)}
 .chip small{font-family:var(--f-body);font-weight:500;font-size:10px;opacity:.75;letter-spacing:.04em}
-.chip.susp{text-decoration:line-through;opacity:.6}
+.chip em{font-style:normal;font-family:var(--f-body);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.chip.susp{opacity:.6}.chip.susp b{text-decoration:line-through;font-weight:600}
 .unit-hu{border-left:3px solid var(--hu);padding-left:8px}
 .unit-po{border-left:3px solid var(--po);padding-left:8px}
 .empty{color:var(--muted);font-size:13px;margin:0 0 10px}
 ul.nm{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
 ul.nm li{font-weight:500}
 ul.nm li.aberto{color:var(--open-ink);background:var(--open-bg);border-radius:6px;padding:1px 6px;font-style:italic;align-self:flex-start}
+ul.nm li.vaga{color:var(--bad);background:var(--bad-bg);border-radius:6px;padding:1px 6px;font-style:italic;align-self:flex-start}
 ul.nm li.srpa::after,ul.nm li.clinico::after{content:" · SRPA";color:var(--muted);font-weight:400;font-size:12px}
-.cov{font-size:12px;font-weight:600;border-radius:999px;padding:2px 8px;font-variant-numeric:tabular-nums}
-.cov.ok{color:var(--ok);background:var(--ok-bg)} .cov.warn{color:var(--warn);background:var(--warn-bg)} .cov.bad{color:var(--bad);background:var(--bad-bg)}
-.leg{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+ul.nm li.poli::after{content:" · Policlínica";color:var(--po);font-weight:500;font-size:12px}
+ul.nm li.vs{color:var(--muted);font-weight:400;font-style:italic;font-size:13px;margin-top:2px}
+.msg{padding:24px;text-align:center;color:var(--muted);background:var(--card);border:1px dashed var(--line);border-radius:12px}
+/* ---- resumo do dia (quadro para print) — sempre claro, para sair igual em qualquer celular */
+.res-sec{margin-top:28px}
+.res-sec h2{font-family:var(--f-disp);font-weight:600;font-size:20px;margin:0 0 2px}
+.res-sec p.h{margin:0 0 10px;font-size:13px;color:var(--muted)}
+.res{max-width:440px;margin:0 auto;background:#fff;color:#14212e;border:1px solid #c9d2db;border-radius:12px;overflow:hidden;font-family:var(--f-body)}
+.res-h{background:#1f3864;color:#fff;padding:10px 14px}
+.res-h .k{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;opacity:.85;font-weight:600}
+.res-h .t{font-family:var(--f-disp);font-size:22px;font-weight:700;line-height:1.15}
+.res-h .t i{font-style:normal;font-size:13px;font-family:var(--f-body);font-weight:600;background:#fff2cc;color:#7f6000;border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:3px}
+.res-h .f{font-size:12px;color:#ffd5d9;font-weight:600}
+.res-r{display:grid;grid-template-columns:62px minmax(0,1fr);border-top:1px solid #e3e8ed}
+.res-r:first-of-type{border-top:0}
+.res-p{background:#f0f3f6;padding:8px 6px;font-family:var(--f-disp);font-weight:600;font-size:16px;line-height:1.1;text-align:center}
+.res-p small{display:block;font-family:var(--f-body);font-weight:500;font-size:11px;color:#5b6b7a}
+.res-b{padding:7px 10px;min-width:0;font-size:13.5px}
+.res-b .l{display:flex;flex-wrap:wrap;gap:3px;align-items:center;margin-bottom:4px}
+.res-b .u{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-right:2px}
+.res-b .u.hu{color:#1f4e79}.res-b .u.po{color:#375623}
+.rc{display:inline-block;font-family:var(--f-disp);font-weight:600;font-size:13.5px;border-radius:4px;padding:0 5px;line-height:1.45}
+.rc small{font-family:var(--f-body);font-size:9.5px;opacity:.75;margin-right:2px}
+.rc.susp{opacity:.55;text-decoration:line-through}
+.res-b .n{line-height:1.4}.res-b .n b{font-weight:600}
+.res-b .n .a{color:#7f6000;font-style:italic}.res-b .n .v{color:#9c0006;font-style:italic}.res-b .n .s{color:#5b6b7a}.res-b .n .po{color:#375623}
+.res-b .d{margin-top:3px;color:#7a3b42;font-size:12px;font-style:italic}
+.res-b .z{color:#8a96a3;font-style:italic}
+.res-f{border-top:1px solid #e3e8ed;padding:6px 12px;font-size:11px;color:#5b6b7a;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.res-act{display:flex;justify-content:center;gap:8px;margin-top:10px}
+.toast{text-align:center;font-size:13px;color:var(--ok);min-height:20px;margin-top:6px}
+details.leg{margin-top:22px}
+details.leg summary{cursor:pointer;font-size:13px;color:var(--muted);font-weight:500}
+.legc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 footer{margin-top:16px;font-size:12px;color:var(--muted)}
-.msg{padding:24px;text-align:center;color:var(--muted)}
 @media (prefers-reduced-motion:no-preference){.per{transition:border-color .2s}}
 </style>
-<style>body{margin:0;font-size:15px;font-family:var(--f-body)}</style>
 </head>
 <body>
 
@@ -85,10 +126,18 @@ footer{margin-top:16px;font-size:12px;color:var(--muted)}
     <h1>Turnos HU-UNIVASF<small>Bloco cirúrgico HU e Policlínica · anestesistas por período</small></h1>
     <div class="upd" id="upd">Carregando…</div>
   </header>
+  <div class="dl" id="dl" hidden></div>
   <div class="strip" id="strip" role="tablist" aria-label="Dias"></div>
   <div class="nav"><h2 id="dtitle"></h2><div class="btns"><button id="prev" type="button" aria-label="Dia anterior">‹ Anterior</button><button id="hoje" type="button">Hoje</button><button id="next" type="button" aria-label="Próximo dia">Próximo ›</button></div></div>
   <main id="day"><div class="msg">Carregando a escala…</div></main>
-  <div class="leg" id="leg" aria-label="Especialidades"></div>
+  <section class="res-sec" aria-labelledby="rt">
+    <h2 id="rt">Resumo do dia</h2>
+    <p class="h">Para enviar: faça um print deste quadro ou copie o texto.</p>
+    <div id="res"></div>
+    <div class="res-act"><button class="btn" id="copiar" type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg>Copiar texto</button><button class="btn" id="share" type="button" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 10V2M5 5l3-3 3 3M3 9v4.5h10V9"/></svg>Compartilhar</button></div>
+    <div class="toast" id="toast" role="status"></div>
+  </section>
+  <details class="leg"><summary>Legenda das especialidades</summary><div class="legc" id="leg"></div></details>
   <footer>Somente leitura. Alterações de turno são registradas pela chefia no mapa oficial. Dúvidas: chefia da UDE.</footer>
 </div>
 <script>
@@ -96,29 +145,39 @@ const DOW=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const DOWL=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const PER={M:['Manhã','07–13'],T:['Tarde','13–19'],N:['Noite','19–07']};
-let D=null, idx=0;
+const SITE='turnos-cc.github.io/turnos';
+let D=null, V=[], idx=0;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function parse(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
+function dtm(s){if(!s)return null;const [a,b]=s.split(' ');const [y,m,d]=a.split('-').map(Number);const [h,mi]=(b||'0:0').split(':').map(Number);return new Date(y,m-1,d,h,mi)}
 function fmt(s){if(!s)return '—';const [a,b]=s.split(' ');const [y,m,d]=a.split('-');return `${d}/${m} ${b||''}`.trim()}
+function dm(d){return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')}
 function periodoAgora(){const h=new Date().getHours();return h>=7&&h<13?'M':h>=13&&h<19?'T':'N'}
-function hojeIdx(){const n=new Date();let t=ymd(n);if(n.getHours()<7){const y=new Date(n);y.setDate(y.getDate()-1);t=ymd(y)}const i=D.dias.findIndex(x=>x.d===t);return i<0?0:i}
+function hojeIdx(){const n=new Date();let t=ymd(n);if(n.getHours()<7){const y=new Date(n);y.setDate(y.getDate()-1);t=ymd(y)}const i=V.findIndex(x=>x.d===t);return i<0?0:i}
+const TAG={SUSPENSO:'susp.',DEVOLVIDO:'dev.'};
 function chip(t){const e=D.especialidades[t.esp]||{bg:'#d9d9d9',fg:'#222',nome:t.esp};const s=t.status!=='ATIVO';
-  return `<span class="chip${s?' susp':''}" style="background:${e.bg};color:${e.fg}" title="${esc(e.nome)}${s?' — '+esc(t.status.toLowerCase()):''}"><small>${esc(t.posto)}</small>${esc(t.esp)}</span>`}
-function strip(){const h=hojeIdx();$('#strip').innerHTML=D.dias.map((x,i)=>{const d=parse(x.d);
-  return `<button class="day${i===idx?' sel':''}${i===h?' hoje':''}" role="tab" aria-selected="${i===idx}" data-i="${i}" type="button"><span>${DOW[d.getDay()]}</span><b>${String(d.getDate()).padStart(2,'0')}</b><span>${MES[d.getMonth()]}</span></button>`}).join('');
+  return `<span class="chip${s?' susp':''}" style="background:${e.bg};color:${e.fg}" title="${esc(e.nome)}${s?' — '+esc(t.status.toLowerCase()):''}"><small>${esc(t.posto)}</small><b>${esc(t.esp)}</b>${s?`<em>${TAG[t.status]||esc(t.status.toLowerCase())}</em>`:''}</span>`}
+function rc(t){const e=D.especialidades[t.esp]||{bg:'#d9d9d9',fg:'#222'};const n=(t.unid==='HU'?'':'P')+t.posto.split('-').pop();
+  return `<span class="rc${t.status!=='ATIVO'?' susp':''}" style="background:${e.bg};color:${e.fg}"><small>${esc(n)}</small>${esc(t.esp)}</span>`}
+const vagas=n=>`${n} vaga${n>1?'s':''} sem cobertura`;
+function agg(ns){const m=new Map();ns.forEach(n=>{const k=n.n+'|'+n.t+'|'+(n.poli?1:0);const o=m.get(k);if(o)o.q++;else m.set(k,{...n,q:1})});return [...m.values()]}
+function lab(n){return (n.t==='aberto'?'IAMA a definir':n.t==='vaga'?'vaga não preenchida':n.n)+(n.q>1?` (${n.q})`:'')}
+function strip(){const h=hojeIdx();$('#strip').innerHTML=V.map((x,i)=>{const d=parse(x.d);
+  return `<button class="day${i===idx?' sel':''}${i===h?' hoje':''}${x.previa?' pv':''}" role="tab" aria-selected="${i===idx}" data-i="${i}" type="button"><span>${DOW[d.getDay()]}</span><b>${String(d.getDate()).padStart(2,'0')}</b><span>${MES[d.getMonth()]}</span></button>`}).join('');
   const s=$('#strip .sel'); if(s) s.scrollIntoView({block:'nearest',inline:'center'})}
-function render(){const x=D.dias[idx], d=parse(x.d), h=hojeIdx(), pa=periodoAgora();
-  $('#dtitle').innerHTML=`${DOWL[d.getDay()]}, ${String(d.getDate()).padStart(2,'0')} ${MES[d.getMonth()]}`+(x.feriado?`<em>${esc(x.feriado)}</em>`:'');
+function nomeLi(n){return `<li class="${n.t}${n.poli?' poli':''}">${esc(lab(n))}</li>`}
+function render(){const x=V[idx], d=parse(x.d), h=hojeIdx(), pa=periodoAgora();
+  $('#dtitle').innerHTML=`${DOWL[d.getDay()]}, ${String(d.getDate()).padStart(2,'0')} ${MES[d.getMonth()]}`+(x.feriado?`<em>${esc(x.feriado)}</em>`:'')+(x.previa?'<span class="pvtag">Prévia · sujeita a alteração</span>':'');
+  if(x.sem_mapa){$('#day').innerHTML='<div class="msg">Mapa de turnos deste dia ainda não divulgado.</div>';resumo(x);strip();return}
   $('#day').innerHTML=x.per.map(p=>{
     const hu=p.turnos.filter(t=>t.unid==='HU'), po=p.turnos.filter(t=>t.unid!=='HU');
     const agora=(idx===h&&p.p===pa);
-    let cov='';
-    if(D.mostrar_cobertura){const s=p.disp-p.dem;cov=`<span class="cov ${s<0?'bad':(p.nomes.some(n=>n.t==='aberto')?'warn':'ok')}">${p.dem} turnos · ${p.disp} anest.</span>`}
-    const nomes=p.nomes.length?`<ul class="nm">${p.nomes.map(n=>`<li class="${n.t}">${esc(n.n)}</li>`).join('')}</ul>`:'<p class="empty">Sem anestesista na escala.</p>';
+    const vs=p.falta?`<li class="vs">${vagas(p.falta)}</li>`:'';
+    const nomes=p.nomes.length?`<ul class="nm">${agg(p.nomes).map(nomeLi).join('')}${vs}</ul>`:`<p class="empty">Sem anestesista na escala.</p>${vs?`<ul class="nm">${vs}</ul>`:''}`;
     return `<section class="per${agora?' agora':''}" aria-label="${PER[p.p][0]}">
-      <div class="ph"><h3>${PER[p.p][0]}<span>${PER[p.p][1]}</span></h3>${agora?'<span class="tag">agora</span>':''}${cov}</div>
+      <div class="ph"><h3>${PER[p.p][0]}<span>${PER[p.p][1]}</span></h3><div class="r">${agora?'<span class="tag">agora</span>':''}</div></div>
       <div class="pb">
         <div class="salas">
           <div class="unit-hu"><div class="lab hu">Bloco HU</div>${hu.length?`<div class="chips">${hu.map(chip).join('')}</div>`:'<p class="empty">Sem turno.</p>'}</div>
@@ -126,13 +185,47 @@ function render(){const x=D.dias[idx], d=parse(x.d), h=hojeIdx(), pa=periodoAgor
         </div>
         <div class="anest"><div class="lab an">Anestesistas</div>${nomes}</div>
       </div></section>`}).join('');
-  strip()}
-function go(i){idx=Math.max(0,Math.min(D.dias.length-1,i));render()}
+  resumo(x);strip()}
+function nomesRes(p){if(!p.nomes.length)return '<span class="z">sem anestesista na escala</span>';
+  return agg(p.nomes).map(n=>n.t==='aberto'?`<span class="a">${esc(lab(n))}</span>`:n.t==='vaga'?`<span class="v">${esc(lab(n))}</span>`:
+    `<b>${esc(lab(n))}</b>`+(n.poli?' <span class="po">(Poli)</span>':(n.t==='srpa'||n.t==='clinico')?' <span class="s">(SRPA)</span>':'')).join(', ')}
+function resumo(x){const d=parse(x.d);
+  const cab=`<div class="res-h"><div class="k">Turnos HU-UNIVASF · Bloco HU e Policlínica</div><div class="t">${DOWL[d.getDay()]}, ${dm(d)}/${d.getFullYear()}${x.previa?'<i>prévia</i>':''}</div>${x.feriado?`<div class="f">${esc(x.feriado)}</div>`:''}</div>`;
+  const pie=`<div class="res-f"><span>Atualizado em ${fmt(D.escala_importada_em)}</span><span>${SITE}</span></div>`;
+  if(x.sem_mapa){$('#res').innerHTML=`<div class="res">${cab}<div class="res-r"><div class="res-p">—</div><div class="res-b"><span class="z">Mapa ainda não divulgado.</span></div></div>${pie}</div>`;return}
+  const rows=x.per.map(p=>{const hu=p.turnos.filter(t=>t.unid==='HU'), po=p.turnos.filter(t=>t.unid!=='HU');
+    return `<div class="res-r"><div class="res-p">${PER[p.p][0]}<small>${PER[p.p][1]}</small></div><div class="res-b">
+      <div class="l"><span class="u hu">HU</span>${hu.length?hu.map(rc).join(''):'<span class="z">sem turno</span>'}</div>
+      ${po.length?`<div class="l"><span class="u po">Poli</span>${po.map(rc).join('')}</div>`:''}
+      <div class="n">${nomesRes(p)}</div>${p.falta?`<div class="d">${vagas(p.falta)}</div>`:''}</div></div>`}).join('');
+  $('#res').innerHTML=`<div class="res">${cab}${rows}${pie}</div>`}
+function texto(x){const d=parse(x.d);const L=[`*Turnos HU-UNIVASF — ${DOWL[d.getDay()]}, ${dm(d)}/${d.getFullYear()}*`+(x.previa?' (prévia)':'')];
+  if(x.feriado)L.push(x.feriado);
+  if(x.sem_mapa){L.push('Mapa ainda não divulgado.')}else x.per.forEach(p=>{
+    const f=a=>a.map(t=>`${(t.unid==='HU'?'':'P')+t.posto.split('-').pop()} ${t.esp}${t.status!=='ATIVO'?' ('+(TAG[t.status]||t.status.toLowerCase())+')':''}`).join(' · ');
+    const hu=p.turnos.filter(t=>t.unid==='HU'), po=p.turnos.filter(t=>t.unid!=='HU');
+    L.push('',`*${PER[p.p][0]} (${PER[p.p][1]})*`,`Bloco HU: ${hu.length?f(hu):'sem turno'}`);
+    if(po.length)L.push(`Policlínica: ${f(po)}`);
+    L.push('Anestesistas: '+(p.nomes.length?agg(p.nomes).map(n=>lab(n)+(n.poli?' (Poli)':(n.t==='srpa'||n.t==='clinico')?' (SRPA)':'')).join(', '):'sem anestesista na escala'));
+    if(p.falta)L.push(`(${vagas(p.falta)})`)});
+  L.push('',`_Atualizado em ${fmt(D.escala_importada_em)} · ${SITE}_`);return L.join('\n')}
+function toast(m){$('#toast').textContent=m;clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').textContent='',2500)}
+async function copiar(){const t=texto(V[idx]);try{await navigator.clipboard.writeText(t);toast('Texto copiado.')}catch(e){
+  const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();
+  let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();toast(ok?'Texto copiado.':'Não foi possível copiar neste navegador.')}}
+function go(i){idx=Math.max(0,Math.min(V.length-1,i));render()}
 $('#strip').addEventListener('click',e=>{const b=e.target.closest('.day');if(b)go(+b.dataset.i)});
 $('#prev').onclick=()=>go(idx-1);$('#next').onclick=()=>go(idx+1);$('#hoje').onclick=()=>go(hojeIdx());
+$('#copiar').onclick=copiar;
+if(navigator.share){$('#share').hidden=false;$('#share').onclick=()=>navigator.share({text:texto(V[idx])}).catch(()=>{})}
+const ICO='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 2v8M5 7l3 3 3-3M3 13.5h10"/></svg>';
 fetch('dados.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{D=j;
-  $('#upd').textContent=`Escala atualizada em ${fmt(D.escala_importada_em)}`;
-  const used=new Set();D.dias.forEach(x=>x.per.forEach(p=>p.turnos.forEach(t=>used.add(t.esp))));
+  const [a,b]=D.janela||[D.dias[0].d,D.dias[D.dias.length-1].d];V=D.dias.filter(x=>x.d>=a&&x.d<=b);
+  const t=dtm(D.escala_importada_em), u=$('#upd');
+  if(t&&(Date.now()-t.getTime())>30*3600e3){u.classList.add('velho');u.textContent=`Escala sem atualização desde ${fmt(D.escala_importada_em)}`}
+  else u.textContent=`Escala atualizada em ${fmt(D.escala_importada_em)}`;
+  if(D.pdfs&&D.pdfs.length){$('#dl').innerHTML='<span>Baixar PDF</span>'+D.pdfs.map(p=>`<a class="btn" href="${esc(p.arquivo)}?v=${encodeURIComponent(D.gerado_em)}" download="${esc(p.nome)}">${ICO}${esc(p.rotulo)}</a>`).join('');$('#dl').hidden=false}
+  const used=new Set();V.forEach(x=>x.per.forEach(p=>p.turnos.forEach(t=>used.add(t.esp))));
   $('#leg').innerHTML=[...used].sort().map(k=>{const e=D.especialidades[k]||{};return `<span class="chip" style="background:${e.bg};color:${e.fg}">${esc(k)}<small>${esc(e.nome||'')}</small></span>`}).join('');
   go(hojeIdx())}).catch(()=>{$('#day').innerHTML='<div class="msg">Não foi possível carregar a escala. Tente novamente em instantes.</div>';$('#upd').textContent=''});
 </script>

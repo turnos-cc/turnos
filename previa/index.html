@@ -58,7 +58,7 @@ table.g th{background:var(--azul);color:#fff;font-size:13px;padding:8px 4px}
 table.g td{border-top:1px solid var(--borda);padding:5px;vertical-align:top}
 table.g td.d{width:64px;line-height:1.1;background:#f6f8fa}
 table.g td.d b{display:block;font-size:15px}table.g td.d small{color:var(--cinza);font-size:11px}
-table.g tr.fds td.d{background:#fce4d6}table.g tr.fer td.d{background:#ffd5d9}
+table.g tr.fds td.d{background:#fce4d6}table.g tr.feri td.d{background:#ffd5d9;color:var(--vermelho)}
 table.g tr.sem td{border-top:3px solid #c9d3de}
 .ch{display:flex;justify-content:space-between;align-items:center;gap:4px;border-radius:7px;padding:7px 7px;margin:2px 0;font-weight:700;font-size:13px;cursor:pointer;user-select:none;border:1px solid rgba(0,0,0,.08)}
 .ch small{font-weight:600;font-size:11px;opacity:.75}
@@ -110,7 +110,7 @@ fetch('previa.json',{cache:'no-store'}).then(r=>r.json()).then(D=>{
   for(let d=1;d<=nd;d++){
     const iso=`${Y}-${String(M).padStart(2,'0')}-${String(d).padStart(2,'0')}`, w=dt(iso).getDay(), f=D.feriados[iso];
     const util=!(w===0||w===6||f);
-    h+=`<tr class="${w>=5||w===0?'fds':''}${f?' fer':''}${w===1&&d>1?' sem':''}"><td class="d"><b>${String(d).padStart(2,'0')}</b><small>${DOWC[w]}${f?'<br>feriado':''}</small></td>`;
+    h+=`<tr class="${w>=5||w===0?'fds':''}${f?' feri':''}${w===1&&d>1?' sem':''}"><td class="d"><b>${String(d).padStart(2,'0')}</b><small>${DOWC[w]}${f?'<br>feriado':''}</small></td>`;
     ['M','T'].forEach(p=>{
       let c='';
       ts.filter(t=>t.d===iso&&t.p===p).forEach(t=>{const e=D.especialidades[t.esp]||{bg:'#ddd'};

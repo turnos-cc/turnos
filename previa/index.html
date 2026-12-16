@@ -95,59 +95,58 @@ fetch('previa.json',{cache:'no-store'}).then(r=>r.json()).then(D=>{
   const un=D.unidades[U];
   if(!un||!K){app.innerHTML='<div class="erro">Link incompleto. Use o link que a chefia da UDE enviou para a sua unidade.</div>';return}
   $('tit').textContent='Turnos cirúrgicos — '+D.rotulo; $('uni').textContent=un.nome;
-  const KEY='prev3_'+D.mes+'_'+U, st=JSON.parse(localStorage.getItem(KEY)||'{"lib":[],"ext":[]}');
-  const lib=new Set(st.lib), ext=new Set(st.ext);
+  const KEY='prev4_'+D.mes+'_'+U, st=JSON.parse(localStorage.getItem(KEY)||'{"lib":[]}');
+  const lib=new Set(st.lib);
   const ts=D.turnos.filter(t=>un.esps.includes(t.esp)&&t.p!=='N');
   const byCod=Object.fromEntries(ts.map(t=>[t.cod,t]));
   const rot=t=>`${fd(t.d)} ${DOW[dt(t.d).getDay()]} · ${PERL[t.p]} · ${t.posto} · ${t.esp}`;
-  const rotX=k=>{const [d,p]=k.split('|');return `${fd(d)} ${DOW[dt(d).getDay()]} · ${PERL[p]}`};
   const [py,pm,pd]=D.prazo.split('-'), prazo=`${pd}/${pm}/${py}`;
   const [Y,M]=D.mes.split('-').map(Number), nd=new Date(Y,M,0).getDate();
-  let h=`<section id="s_grade"><p class="inst"><span class="tag">PRÉVIA</span> &nbsp;Responder até <b>${prazo}</b>.
-   <b>Toque no turno que a equipe não vai usar</b> (fica vermelho). Para pedir um turno a mais, toque em <b>+ pedir</b> no dia e período.
-   Sem resposta até o prazo, a programação é considerada confirmada.</p>
+  let h=`<section id="s_grade"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+   <b>Como responder</b><span class="tag">PRÉVIA · responder até ${prazo}</span></div>
+   <ol class="inst" style="margin:8px 0 0;padding-left:20px">
+   <li>Abaixo estão os turnos programados para a sua unidade, por dia e período.</li>
+   <li><b>Toque no turno que a equipe não vai usar</b> (férias, folga, indisponibilidade). Ele fica vermelho, riscado. Tocar de novo desfaz.</li>
+   <li>Toque em <b>Revisar e enviar</b>, confira o resumo, escreva seu nome e, se precisar, uma observação.</li>
+   <li>Abrirá o formulário do HU Brasil <b>já preenchido</b> (pode pedir login institucional). Não altere nada: só toque em <b>Enviar</b>. Se perguntar sobre rascunho, escolha <b>Novo rascunho</b>.</li>
+   </ol><p class="inst" style="margin-top:8px"><b>Se a equipe vai usar todos os turnos, basta ir direto em Revisar e enviar.</b> Sem resposta até o prazo, a programação é considerada confirmada.</p></div>
    <table class="g"><tr><th>Dia</th><th>Manhã 07–13</th><th>Tarde 13–19</th></tr>`;
   for(let d=1;d<=nd;d++){
     const iso=`${Y}-${String(M).padStart(2,'0')}-${String(d).padStart(2,'0')}`, w=dt(iso).getDay(), f=D.feriados[iso];
-    const util=!(w===0||w===6||f);
     h+=`<tr class="${w>=5||w===0?'fds':''}${f?' feri':''}${w===1&&d>1?' sem':''}"><td class="d"><b>${String(d).padStart(2,'0')}</b><small>${DOWC[w]}${f?'<br>feriado':''}</small></td>`;
     ['M','T'].forEach(p=>{
       let c='';
       ts.filter(t=>t.d===iso&&t.p===p).forEach(t=>{const e=D.especialidades[t.esp]||{bg:'#ddd'};
         c+=`<div class="ch${lib.has(t.cod)?' off':''}" data-c="${t.cod}" style="background:${e.bg}"><span>${esc(t.esp)}</span><small>${esc(t.posto)}</small></div>`});
-      const k=iso+'|'+p;
-      if(util&&D.livres[iso]&&D.livres[iso][p]) c+=`<span class="pl${ext.has(k)?' sel':''}" data-k="${k}">${ext.has(k)?'✓ pedido':'+ pedir'}</span>`;
       h+=`<td>${c}</td>`});
     h+='</tr>';
   }
   h+=`</table><div class="leg"><span>Sala HU-x = Bloco HU · POLI-x = Policlínica</span><span>Cinza-claro: fim de semana/feriado</span></div></section>`;
   h+=`<section id="s_env" class="hid"><div class="card res" id="res"></div>
-  <div class="card"><label for="obs">Observação (opcional)</label><textarea id="obs" placeholder="Algo que a chefia precise saber"></textarea>
+  <div class="card"><label for="obs">Observações (opcional)</label><textarea id="obs" placeholder="Algo que a chefia do Bloco precise saber sobre a programação"></textarea>
   <label for="nome">Seu nome</label><input id="nome" autocomplete="name"></div>
   <div class="ok" id="ok">O formulário do HU Brasil foi aberto em outra aba com tudo já preenchido. <b>Não é preciso escrever nada nele</b> — só toque em <b>Enviar</b>. Se ele perguntar sobre rascunho, toque em <b>Novo rascunho</b>.</div>
   <p class="inst">Ao tocar em <b>Enviar resposta</b>, abre o formulário do HU Brasil já preenchido (pode pedir login com a conta institucional). Não altere nada nele: só toque em <b>Enviar</b>.</p></section>
   <footer>Chefia da UDE / SADT · HU-UNIVASF</footer>`;
   app.innerHTML=h; $('nav').classList.remove('hid'); $('bar').classList.remove('hid');
   let aba='grade';
-  const salvar=()=>localStorage.setItem(KEY,JSON.stringify({lib:[...lib],ext:[...ext]}));
-  function resumo(){const L=[...lib].map(c=>byCod[c]).filter(Boolean).sort((a,b)=>(a.d+a.p)<(b.d+b.p)?-1:1).map(rot), X=[...ext].sort().map(rotX);
-    $('res').innerHTML=`<b>Turnos que a equipe não vai usar</b><ul>${L.length?L.map(x=>'<li>'+esc(x)+'</li>').join(''):'<li class="vazio">Nenhum — mantém toda a programação</li>'}</ul>
-      <b>Turnos extras pedidos</b><ul>${X.length?X.map(x=>'<li>'+esc(x)+'</li>').join(''):'<li class="vazio">Nenhum</li>'}</ul>`; return [L,X]}
-  function upd(){$('cTot').textContent=lib.size+ext.size;salvar();
+  const salvar=()=>localStorage.setItem(KEY,JSON.stringify({lib:[...lib]}));
+  function resumo(){const L=[...lib].map(c=>byCod[c]).filter(Boolean).sort((a,b)=>(a.d+a.p)<(b.d+b.p)?-1:1).map(rot);
+    $('res').innerHTML=`<b>Turnos que a equipe não vai usar</b><ul>${L.length?L.map(x=>'<li>'+esc(x)+'</li>').join(''):'<li class="vazio">Nenhum — a equipe confirma toda a programação</li>'}</ul>`; return L}
+  function upd(){$('cTot').textContent=lib.size;salvar();
     $('btn').textContent=aba==='env'?'Enviar resposta':'Revisar e enviar';
-    $('barTxt').textContent=(lib.size||ext.size)?`${lib.size} liberado(s) · ${ext.size} pedido(s) extra`:'Nenhuma alteração: você confirma a programação'}
+    $('barTxt').textContent=lib.size?`${lib.size} turno(s) liberado(s)`:'Nenhum turno liberado: você confirma a programação'}
   function ir(s){aba=s;['grade','env'].forEach(x=>$('s_'+x).classList.toggle('hid',x!==s));
     document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===s)); if(s==='env')resumo(); upd(); scrollTo(0,0)}
   document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>ir(b.dataset.s));
   app.querySelectorAll('.ch').forEach(el=>el.onclick=()=>{const c=el.dataset.c;lib.has(c)?lib.delete(c):lib.add(c);el.classList.toggle('off');upd()});
-  app.querySelectorAll('.pl').forEach(el=>el.onclick=()=>{const k=el.dataset.k;ext.has(k)?ext.delete(k):ext.add(k);el.classList.toggle('sel');el.textContent=ext.has(k)?'✓ pedido':'+ pedir';upd()});
   upd();
   $('btn').onclick=()=>{
     if(aba!=='env'){ir('env');return}
     const nome=$('nome').value.trim(); if(!nome){$('nome').focus();$('nome').style.borderColor='#c00';return}
-    const [L,X]=resumo(), F=D.form, Q=F.q, obs=$('obs').value.trim();
-    const vals={[Q.unidade]:U,[Q.mes]:D.mes,[Q.codigo]:K,[Q.resposta]:(L.length||X.length)?F.resp_alteracoes:F.resp_confirmo,
-      [Q.liberados]:L.join('\n')||'Nenhum',[Q.extra]:(X.length?'PEDIDO: '+X.join('; '):'PEDIDO: nenhum')+(obs?'\nOBS: '+obs:''),[Q.nome]:nome};
+    const L=resumo(), F=D.form, Q=F.q, obs=$('obs').value.trim();
+    const vals={[Q.unidade]:U,[Q.mes]:D.mes,[Q.codigo]:K,[Q.resposta]:L.length?F.resp_alteracoes:F.resp_confirmo,
+      [Q.liberados]:L.join('\n')||'Nenhum',[Q.extra]:obs||'Nenhuma',[Q.nome]:nome};
     window.open(F.url+Object.entries(vals).map(([k,v])=>'&'+k+'='+encodeURIComponent(v)).join(''),'_blank'); $('ok').style.display='block';
   };
 }).catch(()=>{app.innerHTML='<div class="erro">Não foi possível carregar a programação. Tente novamente em alguns minutos.</div>'});

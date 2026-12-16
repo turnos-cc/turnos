@@ -53,6 +53,20 @@ button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:13px 18p
 .erro{background:#fff;border:1px solid #f2b8bd;color:var(--vermelho);border-radius:10px;padding:16px;margin:16px 0}
 .ok{background:#e2efda;border:1px solid #b7d7a8;color:var(--verde);border-radius:10px;padding:14px;margin:12px 0;display:none}
 .hid{display:none}
+table.g{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--borda);border-radius:10px;overflow:hidden}
+table.g th{background:var(--azul);color:#fff;font-size:13px;padding:8px 4px;position:sticky;top:44px;z-index:3}
+table.g td{border-top:1px solid var(--borda);padding:5px;vertical-align:top}
+table.g td.d{width:64px;line-height:1.1;background:#f6f8fa}
+table.g td.d b{display:block;font-size:15px}table.g td.d small{color:var(--cinza);font-size:11px}
+table.g tr.fds td.d{background:#fce4d6}table.g tr.fer td.d{background:#ffd5d9}
+table.g tr.sem td{border-top:3px solid #c9d3de}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:4px;border-radius:7px;padding:7px 7px;margin:2px 0;font-weight:700;font-size:13px;cursor:pointer;user-select:none;border:1px solid rgba(0,0,0,.08)}
+.ch small{font-weight:600;font-size:11px;opacity:.75}
+.ch.off{background:#ffe1e3!important;color:var(--vermelho);text-decoration:line-through;border-color:#f2b8bd}
+.ch.off::after{content:"liberado";text-decoration:none;font-size:10px;font-weight:700}
+.pl{display:block;text-align:center;border:1px dashed #9fb3c8;border-radius:7px;padding:6px 4px;margin:2px 0;font-size:12px;font-weight:700;color:var(--azul2);cursor:pointer;user-select:none}
+.pl.sel{background:var(--azul2);color:#fff;border-style:solid}
+.leg{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--cinza);margin:8px 2px}
 footer{color:var(--cinza);font-size:12px;text-align:center;margin:24px 0}
 </style>
 </head>
@@ -63,19 +77,17 @@ footer{color:var(--cinza);font-size:12px;text-align:center;margin:24px 0}
   <div class="u" id="uni"></div>
 </header>
 <nav id="nav" class="hid">
-  <button data-s="lib" class="on">1. Liberar<b id="cLib">0</b></button>
-  <button data-s="ext">2. Pedir extra<b id="cExt">0</b></button>
-  <button data-s="env">3. Enviar</button>
+  <button data-s="grade" class="on">1. Turnos do mês</button>
+  <button data-s="env">2. Enviar<b id="cTot">0</b></button>
 </nav>
 <main id="app"><div class="card inst">Carregando…</div></main>
-<div class="bar hid" id="bar"><div><p id="barTxt"></p><button id="btn">Continuar</button></div></div>
+<div class="bar hid" id="bar"><div><p id="barTxt"></p><button id="btn">Revisar e enviar</button></div></div>
 <script>
 const DOW=['dom','seg','ter','qua','qui','sex','sáb'], DOWC=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
-const PER={M:'Manhã 07–13',T:'Tarde 13–19',N:'Noite 19–07'}, PERL={M:'manhã',T:'tarde',N:'noite'};
+const PERL={M:'manhã',T:'tarde',N:'noite'};
 const q=new URLSearchParams(location.search);
 const U=(q.get('u')||'').toUpperCase(), K=q.get('k')||'';
-const app=document.getElementById('app');
-const $=id=>document.getElementById(id);
+const app=document.getElementById('app'), $=id=>document.getElementById(id);
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function fd(iso){const [y,m,d]=iso.split('-');return `${d}/${m}`}
 function dt(iso){return new Date(iso+'T12:00:00')}
@@ -83,59 +95,55 @@ fetch('previa.json',{cache:'no-store'}).then(r=>r.json()).then(D=>{
   const un=D.unidades[U];
   if(!un||!K){app.innerHTML='<div class="erro">Link incompleto. Use o link que a chefia da UDE enviou para a sua unidade.</div>';return}
   $('tit').textContent='Turnos cirúrgicos — '+D.rotulo; $('uni').textContent=un.nome;
-  const KEY='prev_'+D.mes+'_'+U, st=JSON.parse(localStorage.getItem(KEY)||'{"lib":[],"ext":[]}');
+  const KEY='prev3_'+D.mes+'_'+U, st=JSON.parse(localStorage.getItem(KEY)||'{"lib":[],"ext":[]}');
   const lib=new Set(st.lib), ext=new Set(st.ext);
-  const ts=D.turnos.filter(t=>un.esps.includes(t.esp));
+  const ts=D.turnos.filter(t=>un.esps.includes(t.esp)&&t.p!=='N');
   const byCod=Object.fromEntries(ts.map(t=>[t.cod,t]));
   const rot=t=>`${fd(t.d)} ${DOW[dt(t.d).getDay()]} · ${PERL[t.p]} · ${t.posto} · ${t.esp}`;
   const rotX=k=>{const [d,p]=k.split('|');return `${fd(d)} ${DOW[dt(d).getDay()]} · ${PERL[p]}`};
-  const [py,pm,pd]=D.prazo.split('-'); const prazo=`${pd}/${pm}/${py}`;
-  let h=`<section id="s_lib"><p class="inst"><span class="tag">PRÉVIA</span> &nbsp;Responder até <b>${prazo}</b>. Toque nos turnos que a equipe <b>não vai usar</b>.
-  Os demais ficam mantidos. <b>Sem resposta até o prazo, a programação é considerada confirmada.</b></p>`;
-  let sem='';
-  ts.forEach(t=>{const d=dt(t.d);const mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));const s=mon.toISOString().slice(0,10);
-    if(s!==sem){sem=s;const fim=new Date(mon);fim.setDate(mon.getDate()+6);h+=`<h2>Semana de ${fd(s)} a ${fd(fim.toISOString().slice(0,10))}</h2>`}
-    const e=D.especialidades[t.esp]||{bg:'#ddd'};const f=D.feriados[t.d];
-    h+=`<div class="t${lib.has(t.cod)?' off':''}" data-c="${t.cod}"><div class="dia"><b>${fd(t.d)}</b><small>${DOWC[d.getDay()]}</small>${f?`<div class="fer">${esc(f)}</div>`:''}</div>
-      <div class="inf"><div class="l1"><span class="chip" style="background:${e.bg}">${esc(t.esp)}</span>${PER[t.p]}</div><div class="l2">${esc(t.local)} · sala ${esc(t.posto)}</div></div>
-      <div class="sw">${lib.has(t.cod)?'Libero':'Mantenho'}</div></div>`});
-  if(!ts.length) h+='<div class="card inst">Não há turnos programados para a sua unidade neste mês.</div>';
-  h+='</section>';
-  h+=`<section id="s_ext" class="hid"><p class="inst">Quer operar em um período a mais? Toque em <b>manhã</b> ou <b>tarde</b> no dia desejado.
-  O pedido depende de sala e de anestesista e será confirmado pela chefia.</p>`;
-  sem='';
-  Object.keys(D.livres).sort().forEach(iso=>{const d=dt(iso),w=d.getDay(); if(w===0||w===6||D.feriados[iso])return;
-    const mon=new Date(d);mon.setDate(d.getDate()-((w+6)%7));const s=mon.toISOString().slice(0,10);
-    if(s!==sem){sem=s;const fim=new Date(mon);fim.setDate(mon.getDate()+4);h+=`<h2>Semana de ${fd(s)} a ${fd(fim.toISOString().slice(0,10))}</h2>`}
-    const ja=ts.filter(t=>t.d===iso&&t.p!=='N').map(t=>PERL[t.p]+' '+t.esp).join(', ');
-    h+=`<div class="dx"><div class="dia"><b>${fd(iso)}</b><small>${DOWC[w]}</small></div><div class="tem">${ja?'Já tem: '+esc(ja):'Sem turno da unidade'}</div>`+
-      ['M','T'].map(p=>{const k=iso+'|'+p;return D.livres[iso][p]?`<div class="px${ext.has(k)?' sel':''}" data-k="${k}">${ext.has(k)?'✓ ':'+ '}${PERL[p]}</div>`:'<div class="px na">-</div>'}).join('')+'</div>'});
-  h+='</section>';
+  const [py,pm,pd]=D.prazo.split('-'), prazo=`${pd}/${pm}/${py}`;
+  const [Y,M]=D.mes.split('-').map(Number), nd=new Date(Y,M,0).getDate();
+  let h=`<section id="s_grade"><p class="inst"><span class="tag">PRÉVIA</span> &nbsp;Responder até <b>${prazo}</b>.
+   <b>Toque no turno que a equipe não vai usar</b> (fica vermelho). Para pedir um turno a mais, toque em <b>+ pedir</b> no dia e período.
+   Sem resposta até o prazo, a programação é considerada confirmada.</p>
+   <table class="g"><tr><th>Dia</th><th>Manhã 07–13</th><th>Tarde 13–19</th></tr>`;
+  for(let d=1;d<=nd;d++){
+    const iso=`${Y}-${String(M).padStart(2,'0')}-${String(d).padStart(2,'0')}`, w=dt(iso).getDay(), f=D.feriados[iso];
+    const util=!(w===0||w===6||f);
+    h+=`<tr class="${w>=5||w===0?'fds':''}${f?' fer':''}${w===1&&d>1?' sem':''}"><td class="d"><b>${String(d).padStart(2,'0')}</b><small>${DOWC[w]}${f?'<br>feriado':''}</small></td>`;
+    ['M','T'].forEach(p=>{
+      let c='';
+      ts.filter(t=>t.d===iso&&t.p===p).forEach(t=>{const e=D.especialidades[t.esp]||{bg:'#ddd'};
+        c+=`<div class="ch${lib.has(t.cod)?' off':''}" data-c="${t.cod}" style="background:${e.bg}"><span>${esc(t.esp)}</span><small>${esc(t.posto)}</small></div>`});
+      const k=iso+'|'+p;
+      if(util&&D.livres[iso]&&D.livres[iso][p]) c+=`<span class="pl${ext.has(k)?' sel':''}" data-k="${k}">${ext.has(k)?'✓ pedido':'+ pedir'}</span>`;
+      h+=`<td>${c}</td>`});
+    h+='</tr>';
+  }
+  h+=`</table><div class="leg"><span>Sala HU-x = Bloco HU · POLI-x = Policlínica</span><span>Cinza-claro: fim de semana/feriado</span></div></section>`;
   h+=`<section id="s_env" class="hid"><div class="card res" id="res"></div>
   <div class="card"><label for="obs">Observação (opcional)</label><textarea id="obs" placeholder="Algo que a chefia precise saber"></textarea>
   <label for="nome">Seu nome</label><input id="nome" autocomplete="name"></div>
-  <div class="ok" id="ok">O formulário institucional foi aberto em outra aba com tudo já preenchido. Confira e toque em <b>Enviar</b> lá para concluir.</div>
-  <p class="inst">Ao tocar em <b>Enviar resposta</b>, abre o formulário do HU Brasil já preenchido (pode pedir login com a conta institucional). Basta tocar em <b>Enviar</b>.</p></section>
+  <div class="ok" id="ok">O formulário do HU Brasil foi aberto em outra aba com tudo já preenchido. <b>Não é preciso escrever nada nele</b> — só toque em <b>Enviar</b>. Se ele perguntar sobre rascunho, toque em <b>Novo rascunho</b>.</div>
+  <p class="inst">Ao tocar em <b>Enviar resposta</b>, abre o formulário do HU Brasil já preenchido (pode pedir login com a conta institucional). Não altere nada nele: só toque em <b>Enviar</b>.</p></section>
   <footer>Chefia da UDE / SADT · HU-UNIVASF</footer>`;
   app.innerHTML=h; $('nav').classList.remove('hid'); $('bar').classList.remove('hid');
-  let aba='lib';
-  function salvar(){localStorage.setItem(KEY,JSON.stringify({lib:[...lib],ext:[...ext]}))}
-  function resumo(){const L=[...lib].map(c=>byCod[c]).filter(Boolean).sort((a,b)=>a.d<b.d||(a.d===b.d&&a.p<b.p)?-1:1).map(rot), X=[...ext].sort().map(rotX);
+  let aba='grade';
+  const salvar=()=>localStorage.setItem(KEY,JSON.stringify({lib:[...lib],ext:[...ext]}));
+  function resumo(){const L=[...lib].map(c=>byCod[c]).filter(Boolean).sort((a,b)=>(a.d+a.p)<(b.d+b.p)?-1:1).map(rot), X=[...ext].sort().map(rotX);
     $('res').innerHTML=`<b>Turnos que a equipe não vai usar</b><ul>${L.length?L.map(x=>'<li>'+esc(x)+'</li>').join(''):'<li class="vazio">Nenhum — mantém toda a programação</li>'}</ul>
       <b>Turnos extras pedidos</b><ul>${X.length?X.map(x=>'<li>'+esc(x)+'</li>').join(''):'<li class="vazio">Nenhum</li>'}</ul>`; return [L,X]}
-  function upd(){$('cLib').textContent=lib.size;$('cExt').textContent=ext.size;salvar();
-    $('btn').textContent=aba==='env'?'Enviar resposta':'Continuar';
-    $('barTxt').textContent=(lib.size||ext.size)?`${lib.size} liberado(s) · ${ext.size} extra(s)`:'Nenhuma alteração: você confirma a programação'}
-  function ir(s){aba=s;['lib','ext','env'].forEach(x=>{$('s_'+x).classList.toggle('hid',x!==s)});
+  function upd(){$('cTot').textContent=lib.size+ext.size;salvar();
+    $('btn').textContent=aba==='env'?'Enviar resposta':'Revisar e enviar';
+    $('barTxt').textContent=(lib.size||ext.size)?`${lib.size} liberado(s) · ${ext.size} pedido(s) extra`:'Nenhuma alteração: você confirma a programação'}
+  function ir(s){aba=s;['grade','env'].forEach(x=>$('s_'+x).classList.toggle('hid',x!==s));
     document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===s)); if(s==='env')resumo(); upd(); scrollTo(0,0)}
   document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>ir(b.dataset.s));
-  app.querySelectorAll('.t').forEach(el=>el.onclick=()=>{const c=el.dataset.c;lib.has(c)?lib.delete(c):lib.add(c);
-    el.classList.toggle('off');el.querySelector('.sw').textContent=lib.has(c)?'Libero':'Mantenho';upd()});
-  app.querySelectorAll('.px[data-k]').forEach(el=>el.onclick=()=>{const k=el.dataset.k;ext.has(k)?ext.delete(k):ext.add(k);
-    el.classList.toggle('sel');el.textContent=(ext.has(k)?'✓ ':'+ ')+PERL[k.split('|')[1]];upd()});
+  app.querySelectorAll('.ch').forEach(el=>el.onclick=()=>{const c=el.dataset.c;lib.has(c)?lib.delete(c):lib.add(c);el.classList.toggle('off');upd()});
+  app.querySelectorAll('.pl').forEach(el=>el.onclick=()=>{const k=el.dataset.k;ext.has(k)?ext.delete(k):ext.add(k);el.classList.toggle('sel');el.textContent=ext.has(k)?'✓ pedido':'+ pedir';upd()});
   upd();
   $('btn').onclick=()=>{
-    if(aba!=='env'){ir(aba==='lib'?'ext':'env');return}
+    if(aba!=='env'){ir('env');return}
     const nome=$('nome').value.trim(); if(!nome){$('nome').focus();$('nome').style.borderColor='#c00';return}
     const [L,X]=resumo(), F=D.form, Q=F.q, obs=$('obs').value.trim();
     const vals={[Q.unidade]:U,[Q.mes]:D.mes,[Q.codigo]:K,[Q.resposta]:(L.length||X.length)?F.resp_alteracoes:F.resp_confirmo,

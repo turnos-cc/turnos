@@ -6,29 +6,27 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Programação de turnos cirúrgicos — HU-UNIVASF</title>
 <style>
-:root{--azul:#1f3864;--azul2:#2f5496;--borda:#d5dce3;--cinza:#5b6b7a;--fundo:#f4f6f9;--verde:#375623;--vermelho:#9c0006}
+:root{--azul:#1f3864;--azul2:#2f5496;--borda:#d5dce3;--cinza:#5b6b7a;--fundo:#f4f6f9;--verde:#375623;--vermelho:#9c0006;--ambar:#7f6000}
 *{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--fundo);color:#14212e;font-size:15px}
-header{background:var(--azul);color:#fff;padding:18px 16px 16px}
+header{background:var(--azul);color:#fff;padding:18px 16px 14px}
 header .k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
 header h1{margin:4px 0 2px;font-size:21px}
 header .u{font-size:15px;opacity:.95}
-main{max-width:760px;margin:0 auto;padding:12px 12px 120px}
-.card{background:#fff;border:1px solid var(--borda);border-radius:10px;padding:14px;margin:12px 0}
-.prazo{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.prazo b{color:var(--azul)}
-.tag{display:inline-block;padding:3px 8px;border-radius:6px;font-weight:700;font-size:12px}
-.prev{background:#fff2cc;color:#7f6000}
-.inst{color:var(--cinza);font-size:14px;line-height:1.45}
-.resumo{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.resumo span{background:var(--fundo);border-radius:8px;padding:6px 10px;font-size:13px}
-.resumo .lib.on{background:#ffe1e3;color:var(--vermelho);font-weight:700}
-h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--cinza);margin:18px 4px 6px}
+nav{display:flex;background:#fff;border-bottom:1px solid var(--borda);position:sticky;top:0;z-index:5}
+nav button{flex:1;background:none;color:var(--cinza);border-radius:0;padding:12px 6px;font-size:14px;border-bottom:3px solid transparent}
+nav button.on{color:var(--azul);border-bottom-color:var(--azul2)}
+nav b{display:inline-block;min-width:20px;padding:0 5px;border-radius:10px;background:var(--fundo);margin-left:4px;font-size:12px}
+main{max-width:760px;margin:0 auto;padding:10px 12px 110px}
+.card{background:#fff;border:1px solid var(--borda);border-radius:10px;padding:14px;margin:10px 0}
+.inst{color:var(--cinza);font-size:14px;line-height:1.45;margin:4px 2px 10px}
+.tag{display:inline-block;padding:3px 8px;border-radius:6px;font-weight:700;font-size:12px;background:#fff2cc;color:var(--ambar)}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--cinza);margin:16px 4px 6px}
 .t{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--borda);border-radius:10px;padding:10px 12px;margin:6px 0;cursor:pointer;user-select:none}
 .t .dia{width:84px;flex:none;line-height:1.15}
 .t .dia b{display:block;font-size:16px}
 .t .dia small{color:var(--cinza);font-size:12px}
-.t .fer{color:var(--vermelho);font-size:11px;font-weight:600}
+.fer{color:var(--vermelho);font-size:11px;font-weight:600}
 .t .inf{flex:1;min-width:0}
 .t .inf .l1{font-weight:600}
 .t .inf .l2{color:var(--cinza);font-size:13px}
@@ -37,16 +35,24 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--cinz
 .t.off{background:#fff5f5;border-color:#f2b8bd}
 .t.off .inf{opacity:.55;text-decoration:line-through}
 .t.off .sw{background:#ffe1e3;border-color:#f2b8bd;color:var(--vermelho)}
-label{display:block;font-weight:600;margin:10px 0 4px}
+.dx{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--borda);border-radius:10px;padding:8px 10px;margin:6px 0}
+.dx .dia{width:84px;flex:none;line-height:1.15}.dx .dia b{display:block;font-size:16px}.dx .dia small{color:var(--cinza);font-size:12px}
+.dx .tem{flex:1;font-size:12px;color:var(--cinza)}
+.px{flex:none;font-size:12px;font-weight:700;padding:8px 10px;border-radius:8px;border:1px dashed #9fb3c8;background:#fff;color:var(--azul2);min-width:84px;text-align:center;cursor:pointer;user-select:none}
+.px.sel{border-style:solid;background:var(--azul2);color:#fff}
+.px.na{visibility:hidden}
+.res li{margin:4px 0}
+.res .vazio{color:var(--cinza)}
+label{display:block;font-weight:600;margin:12px 0 4px}
 textarea,input{width:100%;font:inherit;padding:10px;border:1px solid var(--borda);border-radius:8px;background:#fff}
-textarea{min-height:80px}
+textarea{min-height:70px}
 .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--borda);padding:10px 12px;box-shadow:0 -4px 14px rgba(0,0,0,.06)}
 .bar div{max-width:760px;margin:0 auto;display:flex;gap:10px;align-items:center}
 .bar p{margin:0;flex:1;font-size:13px;color:var(--cinza)}
 button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:13px 18px;background:var(--azul2);color:#fff;cursor:pointer}
-button:disabled{opacity:.5}
 .erro{background:#fff;border:1px solid #f2b8bd;color:var(--vermelho);border-radius:10px;padding:16px;margin:16px 0}
 .ok{background:#e2efda;border:1px solid #b7d7a8;color:var(--verde);border-radius:10px;padding:14px;margin:12px 0;display:none}
+.hid{display:none}
 footer{color:var(--cinza);font-size:12px;text-align:center;margin:24px 0}
 </style>
 </head>
@@ -56,62 +62,85 @@ footer{color:var(--cinza);font-size:12px;text-align:center;margin:24px 0}
   <h1 id="tit">Programação de turnos cirúrgicos</h1>
   <div class="u" id="uni"></div>
 </header>
+<nav id="nav" class="hid">
+  <button data-s="lib" class="on">1. Liberar<b id="cLib">0</b></button>
+  <button data-s="ext">2. Pedir extra<b id="cExt">0</b></button>
+  <button data-s="env">3. Enviar</button>
+</nav>
 <main id="app"><div class="card inst">Carregando…</div></main>
-<div class="bar" id="bar" style="display:none"><div><p id="barTxt"></p><button id="btn">Enviar resposta</button></div></div>
+<div class="bar hid" id="bar"><div><p id="barTxt"></p><button id="btn">Continuar</button></div></div>
 <script>
-const DOW=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
-const PER={M:'Manhã 07–13',T:'Tarde 13–19',N:'Noite 19–07'};
+const DOW=['dom','seg','ter','qua','qui','sex','sáb'], DOWC=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const PER={M:'Manhã 07–13',T:'Tarde 13–19',N:'Noite 19–07'}, PERL={M:'manhã',T:'tarde',N:'noite'};
 const q=new URLSearchParams(location.search);
 const U=(q.get('u')||'').toUpperCase(), K=q.get('k')||'';
 const app=document.getElementById('app');
+const $=id=>document.getElementById(id);
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function fd(iso){const [y,m,d]=iso.split('-');return `${d}/${m}`}
+function dt(iso){return new Date(iso+'T12:00:00')}
 fetch('previa.json',{cache:'no-store'}).then(r=>r.json()).then(D=>{
   const un=D.unidades[U];
   if(!un||!K){app.innerHTML='<div class="erro">Link incompleto. Use o link que a chefia da UDE enviou para a sua unidade.</div>';return}
-  document.getElementById('tit').textContent='Turnos cirúrgicos — '+D.rotulo;
-  document.getElementById('uni').textContent=un.nome;
+  $('tit').textContent='Turnos cirúrgicos — '+D.rotulo; $('uni').textContent=un.nome;
+  const KEY='prev_'+D.mes+'_'+U, st=JSON.parse(localStorage.getItem(KEY)||'{"lib":[],"ext":[]}');
+  const lib=new Set(st.lib), ext=new Set(st.ext);
   const ts=D.turnos.filter(t=>un.esps.includes(t.esp));
-  const lib=new Set(JSON.parse(localStorage.getItem('lib_'+D.mes+'_'+U)||'[]'));
-  const [py,pm,pd]=D.prazo.split('-');
-  let h=`<div class="card"><div class="prazo"><span>Responder até <b>${pd}/${pm}/${py}</b></span><span class="tag prev">PRÉVIA</span></div>
-  <p class="inst">Abaixo estão os turnos programados para a sua unidade. Todos vêm marcados como <b>Mantenho</b>.
-  Toque nos turnos que a equipe <b>não vai utilizar</b> (férias, folgas, indisponibilidade) para marcá-los como <b>Libero</b>.
-  Se quiser um turno a mais, escreva no campo do fim da página. Depois toque em <b>Enviar resposta</b>.<br>
-  <b>Sem resposta até o prazo, a programação é considerada confirmada.</b></p>
-  <div class="resumo"><span>${ts.length} turnos</span><span class="lib" id="nlib"></span></div></div>`;
+  const byCod=Object.fromEntries(ts.map(t=>[t.cod,t]));
+  const rot=t=>`${fd(t.d)} ${DOW[dt(t.d).getDay()]} · ${PERL[t.p]} · ${t.posto} · ${t.esp}`;
+  const rotX=k=>{const [d,p]=k.split('|');return `${fd(d)} ${DOW[dt(d).getDay()]} · ${PERL[p]}`};
+  const [py,pm,pd]=D.prazo.split('-'); const prazo=`${pd}/${pm}/${py}`;
+  let h=`<section id="s_lib"><p class="inst"><span class="tag">PRÉVIA</span> &nbsp;Responder até <b>${prazo}</b>. Toque nos turnos que a equipe <b>não vai usar</b>.
+  Os demais ficam mantidos. <b>Sem resposta até o prazo, a programação é considerada confirmada.</b></p>`;
   let sem='';
-  ts.forEach((t,i)=>{
-    const d=new Date(t.d+'T12:00:00');const mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));
-    const s=mon.toISOString().slice(0,10);
+  ts.forEach(t=>{const d=dt(t.d);const mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));const s=mon.toISOString().slice(0,10);
     if(s!==sem){sem=s;const fim=new Date(mon);fim.setDate(mon.getDate()+6);h+=`<h2>Semana de ${fd(s)} a ${fd(fim.toISOString().slice(0,10))}</h2>`}
-    const e=D.especialidades[t.esp]||{bg:'#ddd',nome:t.esp};const f=D.feriados[t.d];
-    h+=`<div class="t${lib.has(t.cod)?' off':''}" data-c="${t.cod}"><div class="dia"><b>${fd(t.d)}</b><small>${DOW[d.getDay()]}</small>${f?`<div class="fer">${esc(f)}</div>`:''}</div>
+    const e=D.especialidades[t.esp]||{bg:'#ddd'};const f=D.feriados[t.d];
+    h+=`<div class="t${lib.has(t.cod)?' off':''}" data-c="${t.cod}"><div class="dia"><b>${fd(t.d)}</b><small>${DOWC[d.getDay()]}</small>${f?`<div class="fer">${esc(f)}</div>`:''}</div>
       <div class="inf"><div class="l1"><span class="chip" style="background:${e.bg}">${esc(t.esp)}</span>${PER[t.p]}</div><div class="l2">${esc(t.local)} · sala ${esc(t.posto)}</div></div>
-      <div class="sw">${lib.has(t.cod)?'Libero':'Mantenho'}</div></div>`;
-  });
+      <div class="sw">${lib.has(t.cod)?'Libero':'Mantenho'}</div></div>`});
   if(!ts.length) h+='<div class="card inst">Não há turnos programados para a sua unidade neste mês.</div>';
-  h+=`<div class="card"><label for="extra">Pedido de turno extra ou observação (opcional)</label>
-  <textarea id="extra" placeholder="Ex.: precisamos de uma sala extra na tarde de 20/01"></textarea>
+  h+='</section>';
+  h+=`<section id="s_ext" class="hid"><p class="inst">Quer operar em um período a mais? Toque em <b>manhã</b> ou <b>tarde</b> no dia desejado.
+  O pedido depende de sala e de anestesista e será confirmado pela chefia.</p>`;
+  sem='';
+  Object.keys(D.livres).sort().forEach(iso=>{const d=dt(iso),w=d.getDay(); if(w===0||w===6||D.feriados[iso])return;
+    const mon=new Date(d);mon.setDate(d.getDate()-((w+6)%7));const s=mon.toISOString().slice(0,10);
+    if(s!==sem){sem=s;const fim=new Date(mon);fim.setDate(mon.getDate()+4);h+=`<h2>Semana de ${fd(s)} a ${fd(fim.toISOString().slice(0,10))}</h2>`}
+    const ja=ts.filter(t=>t.d===iso&&t.p!=='N').map(t=>PERL[t.p]+' '+t.esp).join(', ');
+    h+=`<div class="dx"><div class="dia"><b>${fd(iso)}</b><small>${DOWC[w]}</small></div><div class="tem">${ja?'Já tem: '+esc(ja):'Sem turno da unidade'}</div>`+
+      ['M','T'].map(p=>{const k=iso+'|'+p;return D.livres[iso][p]?`<div class="px${ext.has(k)?' sel':''}" data-k="${k}">${ext.has(k)?'✓ ':'+ '}${PERL[p]}</div>`:'<div class="px na">-</div>'}).join('')+'</div>'});
+  h+='</section>';
+  h+=`<section id="s_env" class="hid"><div class="card res" id="res"></div>
+  <div class="card"><label for="obs">Observação (opcional)</label><textarea id="obs" placeholder="Algo que a chefia precise saber"></textarea>
   <label for="nome">Seu nome</label><input id="nome" autocomplete="name"></div>
-  <div class="ok" id="ok">O formulário foi aberto em outra aba com as suas respostas já preenchidas. Confira e toque em <b>Enviar</b> lá para concluir.</div>
+  <div class="ok" id="ok">O formulário institucional foi aberto em outra aba com tudo já preenchido. Confira e toque em <b>Enviar</b> lá para concluir.</div>
+  <p class="inst">Ao tocar em <b>Enviar resposta</b>, abre o formulário do HU Brasil já preenchido (pode pedir login com a conta institucional). Basta tocar em <b>Enviar</b>.</p></section>
   <footer>Chefia da UDE / SADT · HU-UNIVASF</footer>`;
-  app.innerHTML=h;
-  const bar=document.getElementById('bar');bar.style.display='block';
-  function upd(){const n=lib.size;const nl=document.getElementById('nlib');nl.textContent=n?`${n} liberado(s)`:'nenhum liberado';nl.classList.toggle('on',n>0);
-    document.getElementById('barTxt').textContent=n?`${n} turno(s) marcado(s) para liberar`:'Nenhum turno liberado: você confirma toda a programação';
-    localStorage.setItem('lib_'+D.mes+'_'+U,JSON.stringify([...lib]))}
-  app.querySelectorAll('.t').forEach(el=>el.onclick=()=>{const c=el.dataset.c;if(lib.has(c))lib.delete(c);else lib.add(c);
+  app.innerHTML=h; $('nav').classList.remove('hid'); $('bar').classList.remove('hid');
+  let aba='lib';
+  function salvar(){localStorage.setItem(KEY,JSON.stringify({lib:[...lib],ext:[...ext]}))}
+  function resumo(){const L=[...lib].map(c=>byCod[c]).filter(Boolean).sort((a,b)=>a.d<b.d||(a.d===b.d&&a.p<b.p)?-1:1).map(rot), X=[...ext].sort().map(rotX);
+    $('res').innerHTML=`<b>Turnos que a equipe não vai usar</b><ul>${L.length?L.map(x=>'<li>'+esc(x)+'</li>').join(''):'<li class="vazio">Nenhum — mantém toda a programação</li>'}</ul>
+      <b>Turnos extras pedidos</b><ul>${X.length?X.map(x=>'<li>'+esc(x)+'</li>').join(''):'<li class="vazio">Nenhum</li>'}</ul>`; return [L,X]}
+  function upd(){$('cLib').textContent=lib.size;$('cExt').textContent=ext.size;salvar();
+    $('btn').textContent=aba==='env'?'Enviar resposta':'Continuar';
+    $('barTxt').textContent=(lib.size||ext.size)?`${lib.size} liberado(s) · ${ext.size} extra(s)`:'Nenhuma alteração: você confirma a programação'}
+  function ir(s){aba=s;['lib','ext','env'].forEach(x=>{$('s_'+x).classList.toggle('hid',x!==s)});
+    document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===s)); if(s==='env')resumo(); upd(); scrollTo(0,0)}
+  document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>ir(b.dataset.s));
+  app.querySelectorAll('.t').forEach(el=>el.onclick=()=>{const c=el.dataset.c;lib.has(c)?lib.delete(c):lib.add(c);
     el.classList.toggle('off');el.querySelector('.sw').textContent=lib.has(c)?'Libero':'Mantenho';upd()});
+  app.querySelectorAll('.px[data-k]').forEach(el=>el.onclick=()=>{const k=el.dataset.k;ext.has(k)?ext.delete(k):ext.add(k);
+    el.classList.toggle('sel');el.textContent=(ext.has(k)?'✓ ':'+ ')+PERL[k.split('|')[1]];upd()});
   upd();
-  document.getElementById('btn').onclick=()=>{
-    const nome=document.getElementById('nome').value.trim();
-    if(!nome){document.getElementById('nome').focus();document.getElementById('nome').style.borderColor='#c00';return}
-    const F=D.form,Q=F.q,lista=[...lib].sort();
-    const vals={[Q.unidade]:U,[Q.mes]:D.mes,[Q.codigo]:K,[Q.resposta]:lista.length?F.resp_alteracoes:F.resp_confirmo,
-      [Q.liberados]:lista.join(', ')||'—',[Q.extra]:document.getElementById('extra').value.trim()||'—',[Q.nome]:nome};
-    const url=F.url+Object.entries(vals).map(([k,v])=>'&'+k+'='+encodeURIComponent(v)).join('');
-    window.open(url,'_blank');document.getElementById('ok').style.display='block';
+  $('btn').onclick=()=>{
+    if(aba!=='env'){ir(aba==='lib'?'ext':'env');return}
+    const nome=$('nome').value.trim(); if(!nome){$('nome').focus();$('nome').style.borderColor='#c00';return}
+    const [L,X]=resumo(), F=D.form, Q=F.q, obs=$('obs').value.trim();
+    const vals={[Q.unidade]:U,[Q.mes]:D.mes,[Q.codigo]:K,[Q.resposta]:(L.length||X.length)?F.resp_alteracoes:F.resp_confirmo,
+      [Q.liberados]:L.join('\n')||'Nenhum',[Q.extra]:(X.length?'PEDIDO: '+X.join('; '):'PEDIDO: nenhum')+(obs?'\nOBS: '+obs:''),[Q.nome]:nome};
+    window.open(F.url+Object.entries(vals).map(([k,v])=>'&'+k+'='+encodeURIComponent(v)).join(''),'_blank'); $('ok').style.display='block';
   };
 }).catch(()=>{app.innerHTML='<div class="erro">Não foi possível carregar a programação. Tente novamente em alguns minutos.</div>'});
 </script>
